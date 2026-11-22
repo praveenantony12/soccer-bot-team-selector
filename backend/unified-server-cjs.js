@@ -101,13 +101,13 @@ function getPersistentStore() {
 function parseCutoffTimeFromCron() {
   const cronParts = TEAM_GENERATION_CRON.trim().split(/\s+/);
 
-  const parsedMinute = parseInt(cronParts[0], 10);
-  const parsedHour = parseInt(cronParts[1], 10);
+  const minute = parseInt(cronParts[0], 10);
+  const hour = parseInt(cronParts[1], 10);
 
-  const minute = Number.isNaN(parsedMinute) ? 30 : parsedMinute;
-  const hour = Number.isNaN(parsedHour) ? 19 : parsedHour;
-
-  return { hour, minute };
+  return {
+    hour: Number.isNaN(hour) ? 19 : hour,
+    minute: Number.isNaN(minute) ? 30 : minute
+  };
 }
 
 // Helper function to format cutoff time label dynamically with proper timezone conversion
@@ -162,14 +162,27 @@ async function ensureDailyReset() {
   }
 }
 
+function localDateKey(date) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+
+  const values = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value])
+  );
+
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 function isAfterCutoffNow() {
   const { hour, minute } = parseCutoffTimeFromCron();
 
   const now = new Date();
   const today = localDateKey(now);
 
-  // Find the UTC cron occurrence belonging to today's
-  // local calendar date.
   for (let offset = -1; offset <= 2; offset++) {
     const cutoff = new Date(now);
 
