@@ -99,9 +99,14 @@ function getPersistentStore() {
 
 // Parse cutoff time from TEAM_GENERATION_CRON
 function parseCutoffTimeFromCron() {
-  const cronParts = TEAM_GENERATION_CRON.split(' ');
-  const minute = parseInt(cronParts[0]) || 30;
-  const hour = parseInt(cronParts[1]) || 19;
+  const cronParts = TEAM_GENERATION_CRON.trim().split(/\s+/);
+
+  const parsedMinute = parseInt(cronParts[0], 10);
+  const parsedHour = parseInt(cronParts[1], 10);
+
+  const minute = Number.isNaN(parsedMinute) ? 30 : parsedMinute;
+  const hour = Number.isNaN(parsedHour) ? 19 : parsedHour;
+
   return { hour, minute };
 }
 
@@ -158,14 +163,25 @@ async function ensureDailyReset() {
 }
 
 function isAfterCutoffNow() {
-  // TEAM_GENERATION_CRON is expressed in UTC — compare against UTC time
-  const { hour: cutoffHour, minute: cutoffMinute } = parseCutoffTimeFromCron();
+  const { hour, minute } = parseCutoffTimeFromCron();
+
   const now = new Date();
-  const utcHour = now.getUTCHours();
-  const utcMinute = now.getUTCMinutes();
-  if (utcHour > cutoffHour) return true;
-  if (utcHour < cutoffHour) return false;
-  return utcMinute >= cutoffMinute;
+  const today = localDateKey(now);
+
+  // Find the UTC cron occurrence belonging to today's
+  // local calendar date.
+  for (let offset = -1; offset <= 2; offset++) {
+    const cutoff = new Date(now);
+
+    cutoff.setUTCDate(cutoff.getUTCDate() + offset);
+    cutoff.setUTCHours(hour, minute, 0, 0);
+
+    if (localDateKey(cutoff) === today) {
+      return now.getTime() >= cutoff.getTime();
+    }
+  }
+
+  return false;
 }
 
 function sortPlayersByName(players) {
