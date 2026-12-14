@@ -18,6 +18,13 @@ export const playersDB: Player[] = [
     rating: 13,
   },
   {
+    name: 'Abhiram',
+    firstPreferredPosition: 'defender',
+    secondPreferredPosition: 'midfielder',
+    thirdPreferredPosition: 'goalkeeper',
+    rating: 12,
+  },
+  {
     name: 'Abhiroop',
     firstPreferredPosition: 'defender',
     secondPreferredPosition: 'forward',
@@ -30,6 +37,13 @@ export const playersDB: Player[] = [
     secondPreferredPosition: 'forward',
     thirdPreferredPosition: 'defender',
     rating: 21,
+  },
+  {
+    name: 'Aji',
+    firstPreferredPosition: 'midfielder',
+    secondPreferredPosition: 'defender',
+    thirdPreferredPosition: 'forward',
+    rating: 20,
   },
   {
     name: 'Akhil',
@@ -379,7 +393,7 @@ export const playersDB: Player[] = [
     firstPreferredPosition: 'goalkeeper',
     secondPreferredPosition: 'defender',
     thirdPreferredPosition: 'forward',
-    rating: 12,
+    rating: 9,
   },
   {
     name: 'Shihab',
@@ -449,7 +463,7 @@ export const playersDB: Player[] = [
     firstPreferredPosition: 'defender',
     secondPreferredPosition: 'goalkeeper',
     thirdPreferredPosition: 'midfielder',
-    rating: 9,
+    rating: 10,
   },
   {
     name: 'Vinu',
